@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Via Stoica</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=EB+Garamond:ital,wght@0,400;1,400&display=swap" rel="stylesheet"/>
+<style>
+:root{--bg:#0f0d0a;--bg2:#1a1610;--bg3:#252018;--gold:#c9a84c;--gold2:#e8c97a;--gdim:#8a6e2f;--tx:#e8e0d0;--txd:#9a9080;--red:#c0392b;--bd:#3a3020;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--tx);font-family:'EB Garamond',Georgia,serif;font-size:17px;min-height:100vh;overflow-x:hidden;}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--bg2);border-top:1px solid var(--bd);display:flex;z-index:100;padding-bottom:env(safe-area-inset-bottom);}
+nav button{flex:1;background:none;border:none;color:var(--txd);padding:12px 4px 10px;font-size:10px;font-family:'Cinzel',serif;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;transition:color .2s;}
+nav button.active{color:var(--gold);}
+nav button svg{width:20px;height:20px;}
+.page{display:none;min-height:100vh;padding-bottom:80px;}
+.page.active{display:block;}
+.ph{padding:52px 20px 20px;background:linear-gradient(180deg,var(--bg2) 0%,transparent 100%);border-bottom:1px solid var(--bd);}
+.ph h1{font-family:'Cinzel',serif;font-size:20px;color:var(--gold);letter-spacing:2px;}
+.ph p{font-style:italic;color:var(--txd);font-size:13px;margin-top:3px;}
+.card{background:var(--bg2);border:1px solid var(--bd);border-radius:12px;padding:16px;margin:14px;}
+.card h2{font-family:'Cinzel',serif;font-size:12px;color:var(--gold);letter-spacing:1.5px;margin-bottom:10px;}
+.exc{background:var(--bg2);border:1px solid var(--bd);border-radius:12px;margin:10px 14px;cursor:pointer;transition:border-color .2s;}
+.exc.done{border-color:var(--gdim);opacity:.8;}
+.exh{display:flex;align-items:center;gap:12px;padding:14px;}
+.exi{width:42px;height:42px;background:var(--bg3);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0;}
+.exinfo{flex:1;}
+.exinfo h3{font-family:'Cinzel',serif;font-size:12px;color:var(--gold);letter-spacing:1px;}
+.exinfo p{font-size:12px;color:var(--txd);margin-top:2px;font-style:italic;}
+.exst{width:26px;height:26px;border-radius:50%;border:2px solid var(--bd);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.exst.done{background:var(--gold);border-color:var(--gold);}
+.ovl{display:none;position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:200;align-items:flex-end;}
+.ovl.open{display:flex;}
+.modal{background:var(--bg2);border-radius:20px 20px 0 0;border-top:1px solid var(--bd);width:100%;max-height:92vh;overflow-y:auto;padding:18px 18px calc(18px + env(safe-area-inset-bottom));animation:up .3s ease;}
+@keyframes up{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.mh{width:36px;height:4px;background:var(--bd);border-radius:2px;margin:0 auto 18px;}
+.modal h2{font-family:'Cinzel',serif;font-size:15px;color:var(--gold);letter-spacing:1px;margin-bottom:5px;}
+.modal .lat{font-style:italic;color:var(--txd);font-size:13px;margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--bd);}
+.extype-badge{display:inline-block;font-family:'Cinzel',serif;font-size:10px;letter-spacing:1px;padding:3px 10px;border-radius:20px;margin-bottom:12px;}
+.badge-morning{background:#2a1f00;color:#f0c040;border:1px solid #8a6e2f;}
+.badge-evening{background:#0d1a2a;color:#7eb8d4;border:1px solid #2a5070;}
+.badge-generic{background:#1a1a1a;color:var(--txd);border:1px solid var(--bd);}
+.desc-box{border-radius:10px;padding:16px;margin-bottom:16px;}
+.desc-morning{background:#1a1500;border:1px solid #8a6e2f;}
+.desc-evening{background:#0a1520;border:1px solid #2a5070;}
+.desc-generic{background:var(--bg3);border:1px solid var(--gdim);}
+.desc-label{font-family:'Cinzel',serif;font-size:10px;letter-spacing:1.5px;margin-bottom:10px;}
+.desc-morning .desc-label{color:#f0c040;}
+.desc-evening .desc-label{color:#7eb8d4;}
+.desc-generic .desc-label{color:var(--gold);}
+.desc-text{font-style:italic;color:var(--tx);line-height:1.75;font-size:14px;white-space:pre-wrap;}
+.qb{margin-bottom:14px;}
+.qb label{display:block;font-size:14px;color:var(--gold2);margin-bottom:5px;}
+.qb textarea{width:100%;background:var(--bg3);border:1px solid var(--bd);border-radius:8px;color:var(--tx);font-family:'EB Garamond',serif;font-size:15px;padding:9px 11px;resize:vertical;min-height:80px;outline:none;transition:border-color .2s;}
+.qb textarea:focus{border-color:var(--gdim);}
+.btn{display:block;width:100%;padding:13px;border:none;border-radius:10px;font-family:'Cinzel',serif;font-size:12px;letter-spacing:1.5px;cursor:pointer;transition:all .2s;margin-top:9px;}
+.bg{background:var(--gold);color:var(--bg);}
+.bg:disabled{opacity:.6;cursor:not-allowed;}
+.bo{background:transparent;color:var(--txd);border:1px solid var(--bd);}
+.air{border-radius:10px;padding:16px;margin-top:16px;}
+.air.morning{border:1px solid #8a6e2f;background:#1a1500;}
+.air.evening{border:1px solid #2a5070;background:#0a1520;}
+.air.generic{border:1px solid var(--gdim);background:var(--bg3);}
+.airh{display:flex;align-items:center;gap:7px;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,0.07);}
+.airh span{font-family:'Cinzel',serif;font-size:11px;letter-spacing:1px;}
+.air.morning .airh span{color:#f0c040;}
+.air.evening .airh span{color:#7eb8d4;}
+.air.generic .airh span{color:var(--gold);}
+.air-section{margin-bottom:14px;}
+.air-section:last-child{margin-bottom:0;}
+.air-section-title{font-family:'Cinzel',serif;font-size:10px;letter-spacing:1.5px;margin-bottom:6px;opacity:.75;}
+.air.morning .air-section-title{color:#f0c040;}
+.air.evening .air-section-title{color:#7eb8d4;}
+.air.generic .air-section-title{color:var(--gold);}
+.air p{font-style:italic;color:var(--tx);line-height:1.75;font-size:15px;white-space:pre-wrap;}
+.dots{display:flex;gap:5px;align-items:center;padding:7px 0;}
+.dot{width:6px;height:6px;background:var(--gold);border-radius:50%;animation:pu 1.2s ease-in-out infinite;}
+.dot:nth-child(2){animation-delay:.2s}.dot:nth-child(3){animation-delay:.4s}
+@keyframes pu{0%,80%,100%{opacity:.3;transform:scale(.8)}40%{opacity:1;transform:scale(1)}}
+.sg{display:grid;grid-template-columns:1fr 1fr;gap:11px;padding:14px;}
+.sc{background:var(--bg2);border:1px solid var(--bd);border-radius:12px;padding:14px;text-align:center;}
+.sc .n{font-family:'Cinzel',serif;font-size:30px;color:var(--gold);}
+.sc .l{font-size:11px;color:var(--txd);margin-top:3px;}
+.sb{display:flex;gap:3px;flex-wrap:wrap;padding:3px 0;}
+.sd{width:27px;height:27px;border-radius:6px;background:var(--bg3);border:1px solid var(--bd);display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--txd);}
+.sd.done{background:var(--gold);border-color:var(--gold);color:var(--bg);}
+.sd.partial{background:var(--gdim);border-color:var(--gdim);color:var(--bg);}
+.he{background:var(--bg2);border:1px solid var(--bd);border-radius:12px;margin:10px 14px;overflow:hidden;}
+.heh{padding:13px 15px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;}
+.heh h3{font-family:'Cinzel',serif;font-size:12px;color:var(--gold);}
+.heh span{font-size:11px;color:var(--txd);}
+.heb{display:none;padding:0 15px 14px;border-top:1px solid var(--bd);}
+.heb.open{display:block;}
+.ha{margin-top:11px;}
+.ha label{font-size:11px;color:var(--gold2);display:block;margin-bottom:3px;}
+.ha p{font-size:14px;color:var(--tx);font-style:italic;line-height:1.6;}
+.sr{display:flex;justify-content:space-between;align-items:center;padding:13px 0;border-bottom:1px solid var(--bd);}
+.sr:last-child{border-bottom:none;}
+.sr label{font-size:15px;color:var(--tx);}
+.sr small{display:block;font-size:11px;color:var(--txd);margin-top:2px;}
+input[type=time]{background:var(--bg3);border:1px solid var(--bd);border-radius:7px;color:var(--tx);font-family:'EB Garamond',serif;font-size:15px;padding:7px 10px;outline:none;}
+.tog{position:relative;width:46px;height:25px;}
+.tog input{opacity:0;width:0;height:0;}
+.ts{position:absolute;inset:0;background:var(--bg3);border-radius:25px;border:1px solid var(--bd);cursor:pointer;transition:.3s;}
+.ts:before{content:'';position:absolute;width:19px;height:19px;left:2px;top:2px;background:var(--txd);border-radius:50%;transition:.3s;}
+.tog input:checked+.ts{background:var(--gold);border-color:var(--gold);}
+.tog input:checked+.ts:before{transform:translateX(21px);background:var(--bg);}
+.stitle{font-family:'Cinzel',serif;font-size:10px;color:var(--gdim);letter-spacing:2px;padding:14px 14px 7px;}
+.tq{font-style:italic;color:var(--txd);font-size:15px;line-height:1.7;padding:14px 16px;border-bottom:1px solid var(--bd);}
+.tq-ref{font-family:'Cinzel',serif;font-size:11px;color:var(--gold);display:block;margin-top:6px;}
+.divl{height:1px;background:var(--bd);margin:7px 0;}
+.epitteto-badge{display:inline-flex;align-items:center;gap:6px;background:var(--bg3);border:1px solid var(--gdim);border-radius:20px;padding:4px 12px;font-family:'Cinzel',serif;font-size:10px;color:var(--gold);letter-spacing:1px;margin:12px 14px 0;}
+.weekly-badge{background:var(--bg3);border:1px solid var(--gdim);border-radius:8px;padding:10px 14px;margin-bottom:14px;font-size:12px;color:var(--gold);font-family:'Cinzel',serif;letter-spacing:1px;text-align:center;}
+.notif-banner{position:fixed;top:0;left:0;right:0;z-index:999;background:linear-gradient(135deg,#1a1200,#2a1f00);border-bottom:2px solid var(--gold);padding:16px 20px;animation:slideDown .4s ease;display:flex;align-items:center;gap:14px;}
+@keyframes slideDown{from{transform:translateY(-100%)}to{transform:translateY(0)}}
+.notif-banner .nb-icon{font-size:28px;flex-shrink:0;}
+.notif-banner .nb-text h3{font-family:'Cinzel',serif;font-size:13px;color:var(--gold);letter-spacing:1px;}
+.notif-banner .nb-text p{font-size:13px;color:var(--txd);margin-top:2px;font-style:italic;}
+.notif-banner .nb-close{margin-left:auto;background:none;border:1px solid var(--bd);color:var(--txd);border-radius:6px;padding:4px 10px;font-family:'Cinzel',serif;font-size:10px;cursor:pointer;flex-shrink:0;}
+.dottrina-hero{background:linear-gradient(160deg,#1a1200 0%,#0f0d0a 100%);border-bottom:1px solid var(--bd);padding:52px 20px 28px;text-align:center;}
+.dottrina-hero h1{font-family:'Cinzel',serif;font-size:22px;color:var(--gold);letter-spacing:3px;margin-bottom:8px;}
+.dottrina-hero p{font-style:italic;color:var(--txd);font-size:14px;line-height:1.6;}
+.dottrina-section{margin:0 14px 14px;}
+.dottrina-section h3{font-family:'Cinzel',serif;font-size:13px;color:var(--gold);letter-spacing:1.5px;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--bd);}
+.dottrina-section p{font-size:15px;color:var(--tx);line-height:1.8;margin-bottom:10px;}
+.pillar{background:var(--bg2);border:1px solid var(--bd);border-radius:10px;padding:14px;margin-bottom:10px;}
+.pillar-title{font-family:'Cinzel',serif;font-size:12px;color:var(--gold);letter-spacing:1px;margin-bottom:6px;}
+.pillar p{font-size:14px;color:var(--txd);line-height:1.7;}
+.obiettivo{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--bd);}
+.obiettivo:last-child{border-bottom:none;}
+.ob-icon{font-size:22px;flex-shrink:0;margin-top:2px;}
+.ob-text h4{font-family:'Cinzel',serif;font-size:12px;color:var(--gold2);letter-spacing:1px;margin-bottom:4px;}
+.ob-text p{font-size:14px;color:var(--txd);line-height:1.6;}
+.notif-info{background:var(--bg3);border:1px solid var(--bd);border-radius:8px;padding:12px;margin-top:10px;font-size:13px;color:var(--txd);line-height:1.6;}
+.notif-info strong{color:var(--gold);font-family:'Cinzel',serif;font-size:11px;letter-spacing:1px;}
+.notif-status-line{font-size:12px;color:var(--gold);margin-top:8px;text-align:center;font-style:italic;padding:8px;background:var(--bg3);border-radius:8px;border:1px solid var(--bd);}
+</style>
+</head>
+<body>
+
+<div id="pg-home" class="page active">
+  <div class="ph"><h1>VIA STOICA</h1><p id="tdate"></p></div>
+  <div class="tq" id="dquote"></div>
+  <div class="epitteto-badge">⛓ MAESTRO: EPITETO DI IERAPOLI</div>
+  <div style="padding:14px 14px 7px;display:flex;justify-content:space-between;align-items:center;margin-top:4px">
+    <div class="stitle" style="padding:0">ESERCIZI DI OGGI</div>
+    <div id="tprog" style="font-family:'Cinzel',serif;font-size:12px;color:var(--gold)"></div>
+  </div>
+  <div id="elist"></div>
+</div>
+
+<div id="pg-dottrina" class="page">
+  <div class="dottrina-hero">
+    <h1>DOTTRINA STOICA</h1>
+    <p>Filosofia come medicina dell'anima<br>non come ornamento intellettuale</p>
+  </div>
+  <div style="padding:20px 14px 8px">
+    <div class="dottrina-section">
+      <h3>CHE COS'È LO STOICISMO</h3>
+      <p>Lo Stoicismo non è una teoria astratta. È una tecnologia del sé — un insieme di pratiche, strumenti e discipline pensate per un unico scopo: vivere bene in qualsiasi circostanza.</p>
+      <p>Nacque ad Atene nel III secolo a.C. con Zenone di Cizio, e raggiunse la sua massima espressione con tre figure diverse eppure convergenti: <strong style="color:var(--gold2)">Epiteto</strong>, lo schiavo che divenne filosofo; <strong style="color:var(--gold2)">Seneca</strong>, il senatore ricchissimo che insegnò la semplicità; <strong style="color:var(--gold2)">Marco Aurelio</strong>, l'imperatore che si allenava a non comportarsi da imperatore.</p>
+      <p>La loro risposta alla domanda "come si vive bene?" è radicale e semplice: coltiva la virtù, accetta ciò che non puoi controllare, agisci con ragione. Il resto è rumore.</p>
+    </div>
+    <div class="dottrina-section">
+      <h3>I TRE PILASTRI</h3>
+      <div class="pillar"><div class="pillar-title">I. LA DICOTOMIA DEL CONTROLLO</div><p>Tutto ciò che esiste appartiene a una di due categorie: ciò che dipende da noi (eph' hēmin) e ciò che non dipende da noi (ouk eph' hēmin). La sofferenza nasce dall'attaccarsi alla seconda categoria.</p></div>
+      <div class="pillar"><div class="pillar-title">II. LA VIRTÙ COME UNICO BENE</div><p>L'unico vero bene è la virtù: saggezza, giustizia, coraggio, temperanza. Un uomo virtuoso è felice anche in catene.</p></div>
+      <div class="pillar"><div class="pillar-title">III. VIVERE SECONDO NATURA E RAGIONE</div><p>Vivere bene significa usare la ragione, prendersi cura degli altri, contribuire alla comunità. Siamo tutti cittadini del mondo.</p></div>
+    </div>
+    <div class="dottrina-section">
+      <h3>PERCHÉ QUESTI ESERCIZI</h3>
+      <p>Gli Stoici sapevano che leggere la filosofia non basta. La mente si trasforma solo attraverso la pratica ripetuta — quello che chiamavano <em>askesis</em>.</p>
+      <div class="card" style="margin:0 0 10px">
+        <div class="obiettivo"><div class="ob-icon">🌅</div><div class="ob-text"><h4>PREMEDITAZIONE MATTUTINA</h4><p>Allena la mente a non essere sorpresa dagli eventi.</p></div></div>
+        <div class="obiettivo"><div class="ob-icon">⚖️</div><div class="ob-text"><h4>DICOTOMIA DEL CONTROLLO</h4><p>Taglia alla radice la fonte principale della sofferenza.</p></div></div>
+        <div class="obiettivo"><div class="ob-icon">🌙</div><div class="ob-text"><h4>REVISIONE SERALE</h4><p>Crea un ciclo di apprendimento dalla propria vita.</p></div></div>
+        <div class="obiettivo"><div class="ob-icon">🏺</div><div class="ob-text"><h4>PRIVAZIONE VOLONTARIA</h4><p>Dissolve la paura di perdere ciò che hai.</p></div></div>
+        <div class="obiettivo"><div class="ob-icon">🤝</div><div class="ob-text"><h4>AZIONE VERSO GLI ALTRI</h4><p>La virtù si pratica nel mondo, non nella contemplazione.</p></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="pg-history" class="page">
+  <div class="ph"><h1>ARCHIVIO</h1><p>Il registro dell'anima</p></div>
+  <div id="hlist"></div>
+</div>
+
+<div id="pg-stats" class="page">
+  <div class="ph"><h1>PROGRESSI</h1><p>Conosci te stesso</p></div>
+  <div class="sg">
+    <div class="sc"><div class="n" id="s-streak">0</div><div class="l">Giorni consecutivi</div></div>
+    <div class="sc"><div class="n" id="s-total">0</div><div class="l">Esercizi totali</div></div>
+    <div class="sc"><div class="n" id="s-days">0</div><div class="l">Giorni praticati</div></div>
+    <div class="sc"><div class="n" id="s-rate">0%</div><div class="l">% completamento</div></div>
+  </div>
+  <div class="card"><h2>ULTIMI 28 GIORNI</h2><div class="sb" id="sbar"></div></div>
+  <div class="card"><h2>ESERCIZI PIÙ PRATICATI</h2><div id="erank"></div></div>
+</div>
+
+<div id="pg-settings" class="page">
+  <div class="ph"><h1>IMPOSTAZIONI</h1><p>Disciplina la disciplina</p></div>
+  <div class="card">
+    <h2>NOTIFICHE IN-APP</h2>
+    <div class="sr">
+      <div><label>Avvisi attivi</label><small>Funzionano mentre questa pagina è aperta</small></div>
+      <label class="tog"><input type="checkbox" id="ntog" onchange="toggleNotif(this)"><span class="ts"></span></label>
+    </div>
+    <div class="sr">
+      <label>🌅 Mattina — Premeditazione</label>
+      <input type="time" id="tmorn" value="07:00" onchange="saveTimes()"/>
+    </div>
+    <div class="sr">
+      <label>🌙 Sera — Revisione</label>
+      <input type="time" id="teve" value="21:00" onchange="saveTimes()"/>
+    </div>
+    <div id="notif-status-line" class="notif-status-line" style="display:none"></div>
+    <div class="notif-info">
+      <strong>COME FUNZIONANO</strong><br>
+      Gli avvisi appaiono come banner nell'app agli orari impostati, <em>solo mentre la pagina è aperta</em>. Per notifiche vere sul telefono anche a browser chiuso, salva il file HTML e aprilo come app autonoma (PWA) dal tuo dispositivo.
+    </div>
+  </div>
+  <div class="card" style="border-color:var(--red)">
+    <h2 style="color:var(--red)">ZONA PERICOLOSA</h2>
+    <button class="btn bo" onclick="clearData()" style="color:var(--red);border-color:var(--red)">CANCELLA TUTTI I DATI</button>
+  </div>
+</div>
+
+<nav>
+  <button class="active" onclick="sp('home',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 12l9-9 9 9M5 10v9a1 1 0 001 1h4v-5h4v5h4a1 1 0 001-1v-9"/></svg>Oggi
+  </button>
+  <button onclick="sp('dottrina',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>Dottrina
+  </button>
+  <button onclick="sp('history',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>Archivio
+  </button>
+  <button onclick="sp('stats',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>Progressi
+  </button>
+  <button onclick="sp('settings',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3"/></svg>Impostazioni
+  </button>
+</nav>
+
+<div class="ovl" id="modal" onclick="ocl(event)">
+  <div class="modal"><div class="mh"></div><div id="mc"></div></div>
+</div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────
+const QUOTES=[
+  {t:"Di tutte le cose, alcune sono in nostro potere, altre no.",ref:"Manuale §1"},
+  {t:"Non cercare che le cose accadano come vuoi, ma vuoi che accadano come accadono, e sarai sereno.",ref:"Manuale §8"},
+  {t:"Non sono le cose che ci turbano, ma i giudizi che portiamo sulle cose.",ref:"Manuale §5"},
+  {t:"Non dire mai di una cosa: l'ho perduta, ma: l'ho restituita.",ref:"Manuale §11"},
+  {t:"Cerca non di essere chiamato filosofo, ma di esserlo nella realtà.",ref:"Manuale §46"},
+  {t:"Nessuno è libero se non è padrone di se stesso.",ref:"Diatribe I.1"},
+  {t:"Sopporta e astieniti.",ref:"Frammento 10"},
+  {t:"È impossibile imparare ciò che si crede già di sapere.",ref:"Diatribe II.17"},
+  {t:"La libertà non si ottiene soddisfacendo i desideri, ma eliminando il desiderio.",ref:"Diatribe IV.1"},
+  {t:"Fai ogni cosa come se fosse l'ultima della tua vita.",ref:"Diatribe II.5"},
+  {t:"Chi si lamenta degli altri è ancora un principiante. Chi si lamenta di sé progredisce.",ref:"Manuale §48"},
+  {t:"Non è povero chi ha poco, ma chi desidera di più.",ref:"Diatribe I.4"},
+  {t:"Ogni abitudine si rinforza e si incrementa con le azioni corrispondenti.",ref:"Diatribe II.18"},
+  {t:"La malattia è un ostacolo al corpo, ma non alla volontà.",ref:"Manuale §9"},
+  {t:"Prima di aprire bocca, considera attentamente ciò che stai per dire.",ref:"Manuale §33"}
+];
+
+const EX=[
+  {id:'premeditatio',icon:'🌅',name:'Premeditazione Mattutina',lat:'Praemeditatio Malorum',time:'Mattina',type:'morning',
+   btnLabel:'CONSEGNA AD EPITETO — PREPARA LA GIORNATA',
+   description:`Io, Epiteto, ti dico questo: la maggior parte degli uomini si sveglia e lascia che il giorno li travolga come un fiume in piena. Reagiscono invece di agire. Si sorprendono invece di essere preparati. Questo è il segno di una mente non addestrata.\n\nLa Praemeditatio Malorum non è pessimismo. È l'opposto. È il generale che studia il campo di battaglia prima della guerra, non durante.\n\nOgni mattina, prima ancora di toccare il telefono, siediti e chiediti: cosa potrebbe andare storto oggi? Non per angosciarti — ma per non essere preso di sorpresa. Chi ha già immaginato la difficoltà, quando essa arriva, non perde la testa. Agisce.\n\nE soprattutto: distingui. Cosa dipende da te? Solo questa domanda, praticata ogni giorno, può trasformare un uomo reattivo in un uomo libero.`,
+   q:['Cosa potrebbe andare storto oggi?','Cosa dipende da te in ciascun caso?','Cosa NON dipende da te e devi accettare?']},
+  {id:'dicotomia',icon:'⚖️',name:'Dicotomia del Controllo',lat:"Eph' hēmin / Ouk eph' hēmin",time:'Giorno',type:'generic',
+   btnLabel:'CONSEGNA AD EPITETO',
+   description:`Ascolta bene, perché questo è il cuore di tutto ciò che insegno. Tutto ciò che esiste si divide in due categorie: ciò che dipende da noi — eph' hēmin — e ciò che non dipende da noi — ouk eph' hēmin.\n\nDipendono da noi: i nostri giudizi, i nostri desideri, le nostre intenzioni. Non dipendono da noi: il corpo, la reputazione, il denaro, l'opinione altrui.\n\nIo ero schiavo. Il mio padrone poteva incatenarmi — ma non poteva toccare la mia volontà. Non poteva costringermi a giudicare male. Quella era mia. Solo mia.\n\nLa maggior parte della tua sofferenza viene dall'aver attaccato il tuo benessere a cose che non controlli. Ogni volta che ti turbi, fermati: questo dipende da me? Se no — lascialo andare.`,
+   q:['Cosa ti ha turbato oggi? Descrivilo.','Dipendeva da te o no?','Come avresti dovuto rispondere secondo ragione?']},
+  {id:'revisione',icon:'🌙',name:'Revisione Serale',lat:'Examen Conscientiae',time:'Sera',type:'evening',
+   btnLabel:'CONSEGNA AD EPITETO — BILANCIO DEL GIORNO',
+   description:`Seneca scriveva che ogni sera, prima di dormire, si sottoponeva a un processo. Non per punirsi — ma per imparare. "Dove ho sbagliato oggi? Cosa avrei potuto fare meglio? Cosa invece ho fatto bene?"\n\nUn uomo che non esamina le proprie giornate è come un navigante che non guarda mai la bussola. Va dove lo porta il vento — e si sorprende di non arrivare mai dove vuole.\n\nLa revisione serale non è auto-flagellazione. Stai cercando dati. Informazioni. Stai chiedendo: ho vissuto oggi in accordo con i miei valori? Quella onestà, applicata ogni sera, in un anno ti trasforma.`,
+   q:['Dove hai mancato oggi?','Dove potevi fare meglio?','Cosa hai fatto bene?']},
+  {id:'privazione',icon:'🏺',name:'Privazione Volontaria',lat:'Voluntaria Paupertas',time:'1 volta a settimana',type:'generic',weekly:true,
+   btnLabel:'CONSEGNA AD EPITETO',
+   description:`Io ero schiavo. Non per scelta — ma tu puoi scegliere di essere povero per un giorno. Questo è il senso della Voluntaria Paupertas: esporti volontariamente a ciò che temi di perdere, per dimostrare a te stesso che puoi sopravvivere senza.\n\nNon è punizione. È vaccinazione contro la paura.\n\nCosa fare questa settimana — scegli UNO:\n• Un giorno senza smartphone\n• Un pasto frugale: pane, acqua, niente di più\n• Una notte senza comfort\n• Un giorno senza intrattenimento\n• Uscire con 5€ per tutto il giorno`,
+   q:['Quale privazione hai praticato questa settimana?','Cosa hai scoperto su te stesso durante la privazione?','Stavi dando qualcosa per scontato? Cosa hai capito?']},
+  {id:'kathêkon',icon:'🤝',name:'Azione verso gli Altri',lat:'Kathêkon',time:'Giorno',type:'generic',
+   btnLabel:'CONSEGNA AD EPITETO',
+   description:`Molti credono che lo Stoicismo sia una filosofia dell'isolamento. Sbagliano. Profondamente.\n\nKathêkon significa "azione appropriata" — ciò che spetta fare a un essere razionale in una comunità di esseri razionali. Siamo tutti membra di un unico corpo. Quando una mano aiuta la bocca, non chiede ricompensa.\n\nOgni giorno devi compiere almeno un'azione concreta verso un altro essere umano — non per essere ringraziato, non per sentirti buono. Ma perché la ragione lo prescrive. Non importa la grandezza. Importa l'intenzione.`,
+   q:['Quale azione concreta hai compiuto verso un altro?','Lo hai fatto per riconoscimento o per dovere razionale?','Cosa ti ha insegnato questa interazione?']}
+];
+
+const TYPE_CONFIG={
+  morning:{badgeClass:'badge-morning',badgeText:'🌅 ESERCIZIO MATTUTINO',airClass:'morning',airLabel:'🌅 EPITETO — CONSIGLI PER LA GIORNATA'},
+  evening:{badgeClass:'badge-evening',badgeText:'🌙 ESERCIZIO SERALE',airClass:'evening',airLabel:'🌙 EPITETO — BILANCIO DELLA GIORNATA'},
+  generic:{badgeClass:'badge-generic',badgeText:'⚖️ ESERCIZIO STOICO',airClass:'generic',airLabel:'⛓ EPITETO RISPONDE'}
+};
+
+// ── STORAGE (in-memory + window.storage persistente) ──────────────────
+let MEM = { entries:{}, settings:{time_morning:'07:00', time_evening:'21:00', notif_enabled:false} };
+
+async function loadStorage(){
+  try {
+    const r = await window.storage.get('via_stoica_data');
+    if(r && r.value) MEM = JSON.parse(r.value);
+  } catch(e){}
+}
+async function saveStorage(){
+  try { await window.storage.set('via_stoica_data', JSON.stringify(MEM)); } catch(e){}
+}
+function tdk(){ return new Date().toISOString().split('T')[0]; }
+function gte(){ return MEM.entries[tdk()] || {}; }
+function sve(id, ans, ai){
+  const t = tdk();
+  if(!MEM.entries[t]) MEM.entries[t]={};
+  MEM.entries[t][id]={answers:ans, aiResponse:ai, ts:Date.now()};
+  saveStorage();
+}
+function gs(k, d=null){ return MEM.settings[k] !== undefined ? MEM.settings[k] : d; }
+function ss(k, v){ MEM.settings[k]=v; saveStorage(); }
+
+function checkWeeklyDone(id){
+  const today=new Date();
+  const mon=new Date(today); mon.setDate(today.getDate()-((today.getDay()+6)%7)); mon.setHours(0,0,0,0);
+  const nextMon=new Date(mon); nextMon.setDate(mon.getDate()+7);
+  let done=false;
+  for(let i=0;i<7;i++){
+    const d=new Date(mon); d.setDate(mon.getDate()+i);
+    const k=d.toISOString().split('T')[0];
+    if(MEM.entries[k]&&MEM.entries[k][id]){done=true;break;}
+  }
+  return {doneThisWeek:done, nextDate:nextMon.toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'})};
+}
+
+// ── PROMPT + CLAUDE API ───────────────────────────────────────────────
+const SYS=`Sei Epiteto di Ierapoli. Parli SEMPRE in prima persona in italiano. Eri schiavo — la tua libertà interiore conquistata è il tuo fondamento. Sei diretto, mai compiacente. Usi domande retoriche. La distinzione eph' hēmin e ouk eph' hēmin è il cuore della tua filosofia.`;
+
+function buildPrompt(ex, ans){
+  const qa=ex.q.map((q,i)=>`Domanda: ${q}\nRisposta: "${ans[i]||'(nessuna risposta)'}"`).join('\n\n');
+  if(ex.type==='morning') return `Hai ricevuto la PREMEDITAZIONE MATTUTINA dell'allievo. La giornata deve ancora iniziare.\n\n${qa}\n\nRispondi con questa struttura (ogni titolo in MAIUSCOLO su riga a sé):\n\nRIASSUNTO\n2-3 frasi su cosa ha scritto.\n\nANALISI\nSta distinguendo bene eph' hēmin da ouk eph' hēmin? Dove si inganna?\n\nCONSIGLI PER OGGI\n2-3 consigli pratici e specifici. Concludi con UNA domanda potente.\n\nMax 220 parole.`;
+  if(ex.type==='evening') return `Hai ricevuto la REVISIONE SERALE dell'allievo. La giornata è conclusa.\n\n${qa}\n\nRispondi con questa struttura:\n\nRIASSUNTO DELLA GIORNATA\n2-3 frasi che riassumono la sua giornata.\n\nBILANCIO ONESTO\nDove ha fatto bene? Dove ha mancato? Verità senza pietà.\n\nINSEGNAMENTO PER DOMANI\nUn solo insegnamento concreto. Concludi con un comando.\n\nMax 220 parole.`;
+  return `L'allievo ha completato "${ex.name}" (${ex.lat}).\n\n${qa}\n\nAnalizza le risposte. Evidenzia dove il pensiero è superficiale e dove mostra progresso. Dai un insegnamento pratico specifico. Concludi con un comando o domanda concreta. Max 180 parole.`;
+}
+
+async function callClaude(prompt){
+  const res = await fetch('https://api.anthropic.com/v1/messages',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({
+      model:'claude-sonnet-4-20250514',
+      max_tokens:1000,
+      system: SYS,
+      messages:[{role:'user',content:prompt}]
+    })
+  });
+  const data = await res.json();
+  if(data.error) throw new Error(data.error.message);
+  return data.content.map(b=>b.type==='text'?b.text:'').join('');
+}
+
+// ── RENDER AI RESPONSE ────────────────────────────────────────────────
+function parseSections(text){
+  const titles=['RIASSUNTO DELLA GIORNATA','RIASSUNTO','ANALISI','BILANCIO ONESTO','CONSIGLI PER OGGI','INSEGNAMENTO PER DOMANI'];
+  const found=[];
+  for(const t of titles){const idx=text.toUpperCase().indexOf(t);if(idx!==-1)found.push({title:t,idx});}
+  found.sort((a,b)=>a.idx-b.idx);
+  if(!found.length)return [{title:'',body:text}];
+  return found.map((f,i)=>{
+    const start=f.idx+f.title.length;
+    const end=i+1<found.length?found[i+1].idx:text.length;
+    return {title:f.title,body:text.slice(start,end).replace(/^[\s\n:]+/,'').trim()};
+  });
+}
+function renderAir(txt,cfg){
+  const secs=parseSections(txt);
+  const inner=secs.length>1
+    ?secs.map(s=>`<div class="air-section"><div class="air-section-title">${s.title}</div><p>${s.body}</p></div>`).join('')
+    :`<p>${txt}</p>`;
+  return `<div class="air ${cfg.airClass}"><div class="airh"><span>${cfg.airLabel}</span></div>${inner}</div>`;
+}
+
+// ── NOTIFICHE IN-APP ──────────────────────────────────────────────────
+let notifInterval=null;
+let lastNotifShown={morning:null, evening:null};
+
+function showBanner(icon, title, body, onOpen){
+  const old=document.getElementById('notif-banner');
+  if(old) old.remove();
+  const el=document.createElement('div');
+  el.id='notif-banner';
+  el.className='notif-banner';
+  el.innerHTML=`<div class="nb-icon">${icon}</div><div class="nb-text"><h3>${title}</h3><p>${body}</p></div><button class="nb-close" onclick="document.getElementById('notif-banner').remove()">✕</button>`;
+  el.style.cursor='pointer';
+  el.addEventListener('click', e=>{ if(e.target.classList.contains('nb-close'))return; el.remove(); if(onOpen)onOpen(); });
+  document.body.prepend(el);
+  setTimeout(()=>{ if(document.getElementById('notif-banner'))document.getElementById('notif-banner').remove(); },15000);
+}
+
+function startNotifTimer(){
+  if(notifInterval) clearInterval(notifInterval);
+  notifInterval=setInterval(()=>{
+    if(!gs('notif_enabled',false))return;
+    const now=new Date();
+    const hm=`${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+    const today=tdk();
+    const morn=gs('time_morning','07:00');
+    const eve=gs('time_evening','21:00');
+    if(hm===morn && lastNotifShown.morning!==today){
+      lastNotifShown.morning=today;
+      const ent=gte();
+      if(!ent['premeditatio']){
+        showBanner('🌅','EPITETO TI CHIAMA','È il momento della Premeditazione Mattutina.',()=>oe('premeditatio'));
+      }
+    }
+    if(hm===eve && lastNotifShown.evening!==today){
+      lastNotifShown.evening=today;
+      const ent=gte();
+      if(!ent['revisione']){
+        showBanner('🌙','EPITETO ATTENDE','È il momento della Revisione Serale.',()=>oe('revisione'));
+      }
+    }
+  },30000); // controlla ogni 30 secondi
+}
+
+function toggleNotif(cb){
+  ss('notif_enabled', cb.checked);
+  if(cb.checked){ startNotifTimer(); }
+  else if(notifInterval){ clearInterval(notifInterval); notifInterval=null; }
+  updateNotifStatusLine();
+}
+function saveTimes(){
+  ss('time_morning',document.getElementById('tmorn').value);
+  ss('time_evening',document.getElementById('teve').value);
+  updateNotifStatusLine();
+}
+function updateNotifStatusLine(){
+  const el=document.getElementById('notif-status-line');
+  if(!el)return;
+  if(gs('notif_enabled',false)){
+    el.style.display='block';
+    el.textContent=`✓ Avvisi attivi · Mattina ${gs('time_morning','07:00')} · Sera ${gs('time_evening','21:00')}`;
+  }else{
+    el.style.display='none';
+  }
+}
+
+// ── NAV ───────────────────────────────────────────────────────────────
+function sp(name,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+  document.getElementById('pg-'+name).classList.add('active');
+  btn.classList.add('active');
+  if(name==='history')rh();
+  if(name==='stats')rst();
+}
+
+// ── HOME ──────────────────────────────────────────────────────────────
+function rHome(){
+  const today=new Date();
+  document.getElementById('tdate').textContent=today.toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'});
+  const doy=Math.floor((today-new Date(today.getFullYear(),0,0))/(864e5));
+  const q=QUOTES[doy%QUOTES.length];
+  document.getElementById('dquote').innerHTML=`"${q.t}"<span class="tq-ref">— Epiteto, ${q.ref}</span>`;
+  const ent=gte(); const done=Object.keys(ent).length;
+  document.getElementById('tprog').textContent=`${done}/${EX.length}`;
+  document.getElementById('elist').innerHTML=EX.map(ex=>{
+    const d=!!ent[ex.id];
+    const wi=ex.weekly?checkWeeklyDone(ex.id):null;
+    const wdone=ex.weekly&&wi&&wi.doneThisWeek&&!d;
+    const isDone=d||wdone;
+    return`<div class="exc${isDone?' done':''}" onclick="oe('${ex.id}')">
+      <div class="exh">
+        <div class="exi">${ex.icon}</div>
+        <div class="exinfo">
+          <h3>${ex.name}</h3>
+          <p>${ex.lat} · ${ex.time}${wi&&wi.doneThisWeek?' · ✓ questa settimana':''}</p>
+        </div>
+        <div class="exst${isDone?' done':''}">
+          ${isDone?'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>':''}
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── MODAL ─────────────────────────────────────────────────────────────
+let curEx=null;
+function oe(id){
+  curEx=EX.find(e=>e.id===id);
+  const ent=gte()[id];
+  const cfg=TYPE_CONFIG[curEx.type];
+  const wi=curEx.weekly?checkWeeklyDone(curEx.id):null;
+  const isLocked=curEx.weekly&&wi&&wi.doneThisWeek&&!ent;
+  document.getElementById('mc').innerHTML=`
+    <div class="extype-badge ${cfg.badgeClass}">${cfg.badgeText}</div>
+    <h2>${curEx.icon} ${curEx.name}</h2>
+    <div class="lat">${curEx.lat}</div>
+    ${curEx.weekly?`<div class="weekly-badge">${wi&&wi.doneThisWeek?`✓ COMPLETATA QUESTA SETTIMANA · Prossima: ${wi.nextDate}`:`⏳ DA COMPLETARE QUESTA SETTIMANA`}</div>`:''}
+    ${curEx.description?`<div class="desc-box desc-${curEx.type}"><div class="desc-label">⛓ EPITETO SPIEGA</div><div class="desc-text">${curEx.description}</div></div>`:''}
+    ${isLocked?`<p style="text-align:center;color:var(--txd);font-style:italic;padding:20px 0">Torna la settimana prossima.<br><span style="font-size:13px;color:var(--gold)">"La disciplina non è fretta." — Epiteto</span></p><button class="btn bo" onclick="cm()">CHIUDI</button>`:`
+      ${curEx.q.map((q,i)=>`<div class="qb"><label>${i+1}. ${q}</label><textarea id="a${i}" placeholder="Scrivi qui...">${ent?(ent.answers[i]||''):''}</textarea></div>`).join('')}
+      <button class="btn bg" id="sbtn" onclick="doSubmit()">${ent?'AGGIORNA — CHIEDI AD EPITETO':curEx.btnLabel}</button>
+      <button class="btn bo" onclick="cm()">CHIUDI</button>
+      ${ent&&ent.aiResponse?renderAir(ent.aiResponse,cfg):''}
+    `}
+  `;
+  document.getElementById('modal').classList.add('open');
+}
+function ocl(e){if(e.target===document.getElementById('modal'))cm();}
+function cm(){document.getElementById('modal').classList.remove('open');rHome();}
+
+// ── SUBMIT ────────────────────────────────────────────────────────────
+async function doSubmit(){
+  const ans=curEx.q.map((_,i)=>document.getElementById('a'+i)?.value||'');
+  if(ans.every(a=>a.trim()===''))return alert('Scrivi almeno una risposta. Epiteto non gradisce il silenzio dei pigri.');
+  const btn=document.getElementById('sbtn');
+  btn.disabled=true;
+  btn.textContent=curEx.type==='morning'?'EPITETO PREPARA I CONSIGLI...':curEx.type==='evening'?'EPITETO VALUTA LA TUA GIORNATA...':'EPITETO STA MEDITANDO...';
+  sve(curEx.id, ans, null);
+  const cfg=TYPE_CONFIG[curEx.type];
+  let ad=document.querySelector('#mc .air');
+  if(!ad){ad=document.createElement('div');ad.className=`air ${cfg.airClass}`;document.getElementById('mc').appendChild(ad);}
+  ad.innerHTML=`<div class="airh"><span>${cfg.airLabel}</span></div><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>`;
+  try{
+    const txt=await callClaude(buildPrompt(curEx,ans));
+    sve(curEx.id, ans, txt);
+    ad.outerHTML=renderAir(txt,cfg);
+  }catch(err){
+    ad.innerHTML=`<div class="airh"><span>⚠️ ERRORE</span></div><p style="color:var(--red);font-style:normal;font-size:14px">${err.message||'Errore di connessione.'}</p>`;
+  }
+  btn.disabled=false; btn.textContent='AGGIORNA — CHIEDI AD EPITETO';
+  rHome();
+}
+
+// ── ARCHIVIO ──────────────────────────────────────────────────────────
+function rh(){
+  const all=MEM.entries; const s=Object.keys(all).sort((a,b)=>b.localeCompare(a));
+  if(!s.length){document.getElementById('hlist').innerHTML='<p style="text-align:center;color:var(--txd);padding:40px;font-style:italic">Nessuna voce ancora.<br>Inizia oggi — Epiteto ti aspetta.</p>';return;}
+  document.getElementById('hlist').innerHTML=s.map(date=>{
+    const e=all[date]; const ids=Object.keys(e);
+    const d=new Date(date+'T12:00:00');
+    const lab=d.toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'});
+    return`<div class="he">
+      <div class="heh" onclick="this.nextElementSibling.classList.toggle('open')"><h3>${lab}</h3><span>${ids.length}/${EX.length} ▾</span></div>
+      <div class="heb">
+        ${ids.map(id=>{const ex=EX.find(x=>x.id===id);const en=e[id];const cfg=TYPE_CONFIG[ex.type];
+          return`<div style="margin-top:14px">
+            <div style="font-family:'Cinzel',serif;font-size:11px;color:var(--gold);margin-bottom:7px">${ex.icon} ${ex.name}</div>
+            ${ex.q.map((q,i)=>`<div class="ha"><label>${q}</label><p>${en.answers[i]||'—'}</p></div>`).join('')}
+            ${en.aiResponse?renderAir(en.aiResponse,cfg):''}
+          </div>`;
+        }).join('<div class="divl"></div>')}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── STATS ─────────────────────────────────────────────────────────────
+function rst(){
+  const all=MEM.entries; const days=Object.keys(all);
+  let tot=0; days.forEach(d=>{tot+=Object.keys(all[d]).length;});
+  document.getElementById('s-total').textContent=tot;
+  document.getElementById('s-days').textContent=days.length;
+  document.getElementById('s-rate').textContent=days.length?Math.round(tot/(days.length*EX.length)*100)+'%':'0%';
+  let streak=0; const today=new Date();
+  for(let i=0;i<365;i++){const d=new Date(today);d.setDate(d.getDate()-i);const k=d.toISOString().split('T')[0];if(all[k]&&Object.keys(all[k]).length>0)streak++;else break;}
+  document.getElementById('s-streak').textContent=streak;
+  const bar=document.getElementById('sbar'); bar.innerHTML='';
+  for(let i=27;i>=0;i--){const d=new Date(today);d.setDate(d.getDate()-i);const k=d.toISOString().split('T')[0];const c=all[k]?Object.keys(all[k]).length:0;const cl=c===0?'':c>=EX.length?'done':'partial';bar.innerHTML+=`<div class="sd ${cl}">${d.getDate()}</div>`;}
+  const cnt={}; EX.forEach(e=>{cnt[e.id]=0;}); days.forEach(d=>{Object.keys(all[d]).forEach(id=>{cnt[id]=(cnt[id]||0)+1;});});
+  const srt=EX.slice().sort((a,b)=>(cnt[b.id]||0)-(cnt[a.id]||0)); const mx=cnt[srt[0]?.id]||1;
+  document.getElementById('erank').innerHTML=srt.map(ex=>`
+    <div style="margin-bottom:11px">
+      <div style="display:flex;justify-content:space-between;margin-bottom:3px"><span style="font-size:14px">${ex.icon} ${ex.name}</span><span style="font-family:'Cinzel',serif;font-size:12px;color:var(--gold)">${cnt[ex.id]||0}</span></div>
+      <div style="height:4px;background:var(--bg3);border-radius:2px"><div style="height:4px;background:var(--gold);border-radius:2px;width:${((cnt[ex.id]||0)/mx*100)}%"></div></div>
+    </div>`).join('');
+}
+
+// ── IMPOSTAZIONI ──────────────────────────────────────────────────────
+function clearData(){if(confirm('Sei sicuro? Tutti i dati saranno persi.')){MEM={entries:{},settings:{time_morning:'07:00',time_evening:'21:00',notif_enabled:false}};saveStorage();rHome();alert('Tabula rasa.');}}
+
+function loadSettings(){
+  document.getElementById('tmorn').value=gs('time_morning','07:00');
+  document.getElementById('teve').value=gs('time_evening','21:00');
+  const en=!!gs('notif_enabled',false);
+  document.getElementById('ntog').checked=en;
+  if(en) startNotifTimer();
+  updateNotifStatusLine();
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────
+(async()=>{
+  await loadStorage();
+  rHome();
+  loadSettings();
+})();
+</script>
+</body>
+</html>
